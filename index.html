@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Rencana Kerja Tahunan (Auto Bulanan, Mingguan &amp; Harian)</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --accent: #1d4ed8;
+      --border: #cbd5e1;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 40px;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-word {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: #99f6e4;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-box .num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .filter-row > * {
+      min-width: 180px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3, .grid-4, .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .toolbar, .tabs, .filter-row, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .card, .hero {
+        box-shadow: none;
+        border: 1px solid #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <h1>Aplikasi Rencana Kerja Tahunan (RKT)</h1>
+      <p>Satu entri rencana kerja tahunan otomatis memecah dan menghasilkan rencana kerja bulanan, mingguan, dan harian sekaligus.</p>
+    </header>
+
+    <div class="toolbar no-print">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" onclick="simpanSemua()">Simpan Data (Local)</button>
+        <button type="button" class="btn btn-soft" onclick="muatContohData()">Isi Contoh RKT</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / PDF</button>
+        <button type="button" class="btn btn-word" onclick="unduhWord()">Unduh Microsoft Word (.doc)</button>
+      </div>
+      <div class="toolbar-group">
+        <span id="statusSimpan" class="muted">Siap digunakan</span>
+        <button type="button" class="btn btn-danger" onclick="hapusSemuaData()">Reset Semua</button>
+      </div>
+    </div>
+
+    <!-- BAGIAN 1 -->
+    <section class="card" id="bagian1">
+      <h2 class="card-title">Bagian 1 — Deskripsi Rencana Kerja Tahunan</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="tahunRkt">Tahun Anggaran / Kerja</label>
+          <input type="number" id="tahunRkt" value="2026" min="2020" max="2099" onchange="renderSemua()" />
+        </div>
+        <div class="field">
+          <label for="judulRkt">Judul Rencana Kerja Tahunan</label>
+          <input type="text" id="judulRkt" placeholder="Contoh: RKT Bidang Pengendalian Penduduk & KB" />
+        </div>
+        <div class="field">
+          <label for="polaHariKerja">Pola Hari Kerja (untuk Harian)</label>
+          <select id="polaHariKerja" onchange="renderSemua()">
+            <option value="senin-jumat">Senin – Jumat (5 hari/minggu)</option>
+            <option value="senin-sabtu">Senin – Sabtu (6 hari/minggu)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="deskripsiRkt">Uraian / Latar Belakang &amp; Sasaran Strategis Tahunan</label>
+        <textarea id="deskripsiRkt" placeholder="Jelaskan tujuan umum, sasaran strategis, indikator keberhasilan, dan ruang lingkup rencana kerja dalam 1 tahun..."></textarea>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2 -->
+    <section class="card" id="bagian2">
+      <h2 class="card-title">Bagian 2 — Data Kepegawaian Lengkap</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="namaPegawai">Nama Lengkap &amp; Gelar</label>
+          <input type="text" id="namaPegawai" placeholder="Contoh: Ahmad Fauzi, S.Sos., M.Si." />
+        </div>
+        <div class="field">
+          <label for="nipPegawai">NIP / NRPK</label>
+          <input type="text" id="nipPegawai" placeholder="Contoh: 198703142012011002" />
+        </div>
+        <div class="field">
+          <label for="nikPegawai">NIK</label>
+          <input type="text" id="nikPegawai" placeholder="16 digit NIK" />
+        </div>
+        <div class="field">
+          <label for="jabatanPegawai">Jabatan</label>
+          <input type="text" id="jabatanPegawai" placeholder="Contoh: Penyuluh KB Ahli Muda" />
+        </div>
+        <div class="field">
+          <label for="pangkatGolongan">Pangkat / Golongan Ruang</label>
+          <input type="text" id="pangkatGolongan" placeholder="Contoh: Penata Tk. I / III.d" />
+        </div>
+        <div class="field">
+          <label for="statusPegawai">Status Kepegawaian</label>
+          <select id="statusPegawai">
+            <option value="PNS">PNS</option>
+            <option value="PPPK">PPPK</option>
+            <option value="CPNS">CPNS</option>
+            <option value="Non-ASN / Kontrak">Non-ASN / Kontrak</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="unitKerja">Unit Kerja / Instansi</label>
+          <input type="text" id="unitKerja" placeholder="Contoh: Dinas Dalduk & KB" />
+        </div>
+        <div class="field">
+          <label for="atasanLangsung">Atasan Langsung / Penilai</label>
+          <input type="text" id="atasanLangsung" placeholder="Nama & NIP atasan langsung" />
+        </div>
+        <div class="field">
+          <label for="kontakPegawai">No. HP / Email Dinas</label>
+          <input type="text" id="kontakPegawai" placeholder="08xxxxxxxxxx / email@instansi.go.id" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="alamatPegawai">Alamat Kantor &amp; Domisili</label>
+        <input type="text" id="alamatPegawai" placeholder="Alamat lengkap unit kerja dan domisili pegawai" />
+      </div>
+    </section>
+
+    <!-- BAGIAN 3 -->
+    <section class="card" id="bagian3">
+      <h2 class="card-title">Bagian 3 — Data Entri Rencana Kerja Tahunan</h2>
+
+      <form id="formRkt" onsubmit="tambahRkt(event)">
+        <div class="grid-4">
+          <div class="field">
+            <label for="namaProgram">Nama Program / Kegiatan Tahunan</label>
+            <input type="text" id="namaProgram" required placeholder="Contoh: Sosialisasi & KIE KB MKJP" />
+          </div>
+          <div class="field">
+            <label for="outputTarget">Target / Output Tahunan</label>
+            <input type="text" id="outputTarget" required placeholder="Contoh: 12 Dokumen & 48 Sesi" />
+          </div>
+          <div class="field">
+            <label for="volumeTahunan">Volume / Satuan (1 Tahun)</label>
+            <input type="number" id="volumeTahunan" min="1" value="12" required />
+          </div>
+          <div class="field">
+            <label for="satuanKerja">Satuan</label>
+            <input type="text" id="satuanKerja" value="Kegiatan" required />
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label for="bulanMulai">Bulan Mulai</label>
+            <select id="bulanMulai">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bulanSelesai">Bulan Selesai</label>
+            <select id="bulanSelesai">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12" selected>Desember</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="frekuensiMingguan">Fokus Mingguan</label>
+            <select id="frekuensiMingguan">
+              <option value="all">Semua Minggu (W1–W4)</option>
+              <option value="odd">Minggu Ganjil (W1, W3)</option>
+              <option value="even">Minggu Genap (W2, W4)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="penanggungJawab">Penanggung Jawab / Lokasi</label>
+            <input type="text" id="penanggungJawab" placeholder="Contoh: Tim PKB / Kecamatan" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="uraianTahapan">Rincian Tahapan Kerja (pisahkan dengan koma, opsional)</label>
+          <input type="text" id="uraianTahapan" placeholder="Contoh: Persiapan materi, Koordinasi lapangan, Pelaksanaan sesi, Rekap & pelaporan" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">+ Tambah &amp; Generate Otomatis (Tahunan, Bulanan, Mingguan, Harian)</button>
+      </form>
+    </section>
+
+    <!-- HASIL OTOMATIS -->
+    <section class="card">
+      <h2 class="card-title">Hasil Turunan Otomatis Rencana Kerja</h2>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="num" id="statTahunan">0</div>
+          <div class="lbl">Rencana Tahunan</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statBulanan">0</div>
+          <div class="lbl">Rencana Bulanan</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statMingguan">0</div>
+          <div class="lbl">Rencana Mingguan</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statHarian">0</div>
+          <div class="lbl">Rencana Harian</div>
+        </div>
+      </div>
+
+      <div class="tabs no-print">
+        <button type="button" class="tab active" data-tab="tahunan" onclick="gantiTab('tahunan')">Tahunan (1 Tahun)</button>
+        <button type="button" class="tab" data-tab="bulanan" onclick="gantiTab('bulanan')">Bulanan</button>
+        <button type="button" class="tab" data-tab="mingguan" onclick="gantiTab('mingguan')">Mingguan</button>
+        <button type="button" class="tab" data-tab="harian" onclick="gantiTab('harian')">Harian</button>
+      </div>
+
+      <div class="filter-row no-print">
+        <select id="filterBulan" onchange="renderTabAktif()">
+          <option value="all">Semua Bulan</option>
+          <option value="1">Januari</option>
+          <option value="2">Februari</option>
+          <option value="3">Maret</option>
+          <option value="4">April</option>
+          <option value="5">Mei</option>
+          <option value="6">Juni</option>
+          <option value="7">Juli</option>
+          <option value="8">Agustus</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+        <input type="text" id="filterCari" placeholder="Cari nama program atau tahapan..." oninput="renderTabAktif()" />
+      </div>
+
+      <div id="kontenTab"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "app_rkt_otomatis_v1";
+    const NAMA_BULAN = [
+      "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    let tabAktif = "tahunan";
+    let daftarRkt = [];
+
+    function getDaysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function getDayName(year, month, day) {
+      const names = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      return names[new Date(year, month - 1, day).getDay()];
+    }
+
+    function isWorkingDay(year, month, day, pola) {
+      const dow = new Date(year, month - 1, day).getDay(); // 0=Min, 6=Sab
+      if (pola === "senin-sabtu") return dow >= 1 && dow <= 6;
+      return dow >= 1 && dow <= 5;
+    }
+
+    function tambahRkt(e) {
+      e.preventDefault();
+      const mulai = Number(document.getElementById("bulanMulai").value);
+      const selesai = Number(document.getElementById("bulanSelesai").value);
+      if (selesai < mulai) {
+        alert("Bulan selesai harus sama dengan atau lebih besar dari bulan mulai.");
+        return;
+      }
+
+      const item = {
+        id: Date.now(),
+        namaProgram: document.getElementById("namaProgram").value.trim(),
+        outputTarget: document.getElementById("outputTarget").value.trim(),
+        volumeTahunan: Math.max(1, Number(document.getElementById("volumeTahunan").value) || 1),
+        satuanKerja: document.getElementById("satuanKerja").value.trim() || "Kegiatan",
+        bulanMulai: mulai,
+        bulanSelesai: selesai,
+        frekuensiMingguan: document.getElementById("frekuensiMingguan").value,
+        penanggungJawab: document.getElementById("penanggungJawab").value.trim() || "-",
+        uraianTahapan: document.getElementById("uraianTahapan").value
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean)
+      };
+
+      if (!item.uraianTahapan.length) {
+        item.uraianTahapan = ["Persiapan", "Pelaksanaan", "Monitoring", "Pelaporan"];
+      }
+
+      daftarRkt.push(item);
+      document.getElementById("formRkt").reset();
+      document.getElementById("bulanSelesai").value = "12";
+      document.getElementById("volumeTahunan").value = "12";
+      document.getElementById("satuanKerja").value = "Kegiatan";
+      simpanSemua(false);
+      renderSemua();
+    }
+
+    function hapusRkt(id) {
+      daftarRkt = daftarRkt.filter(item => item.id !== id);
+      simpanSemua(false);
+      renderSemua();
+    }
+
+    function generateTurunan() {
+      const tahun = Number(document.getElementById("tahunRkt").value) || 2026;
+      const pola = document.getElementById("polaHariKerja").value;
+
+      const bulanan = [];
+      const mingguan = [];
+      const harian = [];
+
+      daftarRkt.forEach((rkt) => {
+        const jumlahBulan = rkt.bulanSelesai - rkt.bulanMulai + 1;
+        const volPerBulan = Number((rkt.volumeTahunan / jumlahBulan).toFixed(2));
+
+        for (let m = rkt.bulanMulai; m <= rkt.bulanSelesai; m++) {
+          const idxBulan = m - rkt.bulanMulai;
+          const tahapBulan = rkt.uraianTahapan[idxBulan % rkt.uraianTahapan.length];
+
+          bulanan.push({
+            rktId: rkt.id,
+            tahun,
+            bulan: m,
+            namaBulan: NAMA_BULAN[m],
+            namaProgram: rkt.namaProgram,
+            tahapan: tahapBulan,
+            target: `${volPerBulan} ${rkt.satuanKerja}`,
+            penanggungJawab: rkt.penanggungJawab
+          });
+
+          const mingguAktif = [1, 2, 3, 4].filter((w) => {
+            if (rkt.frekuensiMingguan === "odd") return w % 2 === 1;
+            if (rkt.frekuensiMingguan === "even") return w % 2 === 0;
+            return true;
+          });
+
+          const volPerMinggu = Number((volPerBulan / Math.max(1, mingguAktif.length)).toFixed(2));
+
+          mingguAktif.forEach((w, wIdx) => {
+            const tahapMinggu = rkt.uraianTahapan[(idxBulan + wIdx) % rkt.uraianTahapan.length];
+            mingguan.push({
+              rktId: rkt.id,
+              tahun,
+              bulan: m,
+              namaBulan: NAMA_BULAN[m],
+              minggu: `Minggu ke-${w}`,
+              namaProgram: rkt.namaProgram,
+              tahapan: tahapMinggu,
+              target: `${volPerMinggu} ${rkt.satuanKerja}`,
+              penanggungJawab: rkt.penanggungJawab
+            });
+
+            const totalHariBulan = getDaysInMonth(tahun, m);
+            const startDay = (w - 1) * 7 + 1;
+            const endDay = w === 4 ? totalHariBulan : Math.min(totalHariBulan, w * 7);
+
+            const hariKerja = [];
+            for (let d = startDay; d <= endDay; d++) {
+              if (isWorkingDay(tahun, m, d, pola)) hariKerja.push(d);
+            }
+
+            hariKerja.forEach((d, dIdx) => {
+              const tglStr = `${tahun}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+              const tahapHarian = rkt.uraianTahapan[(dIdx + wIdx) % rkt.uraianTahapan.length];
+              harian.push({
+                rktId: rkt.id,
+                tanggal: tglStr,
+                hari: getDayName(tahun, m, d),
+                bulan: m,
+                namaBulan: NAMA_BULAN[m],
+                minggu: `W${w}`,
+                namaProgram: rkt.namaProgram,
+                aktivitas: `${tahapHarian} — ${rkt.namaProgram}`,
+                penanggungJawab: rkt.penanggungJawab
+              });
+            });
+          });
+        }
+      });
+
+      return { bulanan, mingguan, harian };
+    }
+
+    function gantiTab(tab) {
+      tabAktif = tab;
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderTabAktif();
+    }
+
+    function cocokFilter(bulan, teks) {
+      const fBulan = document.getElementById("filterBulan").value;
+      const fCari = document.getElementById("filterCari").value.trim().toLowerCase();
+      if (fBulan !== "all" && Number(bulan) !== Number(fBulan)) return false;
+      if (fCari && !teks.toLowerCase().includes(fCari)) return false;
+      return true;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSemua() {
+      const { bulanan, mingguan, harian } = generateTurunan();
+      document.getElementById("statTahunan").textContent = daftarRkt.length;
+      document.getElementById("statBulanan").textContent = bulanan.length;
+      document.getElementById("statMingguan").textContent = mingguan.length;
+      document.getElementById("statHarian").textContent = harian.length;
+      renderTabAktif();
+    }
+
+    function renderTabAktif() {
+      const { bulanan, mingguan, harian } = generateTurunan();
+      const container = document.getElementById("kontenTab");
+      const fCari = document.getElementById("filterCari").value.trim().toLowerCase();
+
+      if (tabAktif === "tahunan") {
+        const rows = daftarRkt.filter(r => !fCari || `${r.namaProgram} ${r.outputTarget} ${r.penanggungJawab}`.toLowerCase().includes(fCari));
+        if (!rows.length) {
+          container.innerHTML = `<p class="muted">Belum ada data rencana kerja tahunan. Tambahkan pada Bagian 3 atau klik "Isi Contoh RKT".</p>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Program / Kegiatan</th>
+                  <th>Periode</th>
+                  <th>Volume</th>
+                  <th>Target / Output</th>
+                  <th>PJ / Lokasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${escapeHtml(r.namaProgram)}</strong><br/><span class="muted">Tahapan: ${escapeHtml(r.uraianTahapan.join(" → "))}</span></td>
+                    <td><span class="badge">${NAMA_BULAN[r.bulanMulai]} – ${NAMA_BULAN[r.bulanSelesai]}</span></td>
+                    <td>${r.volumeTahunan} ${escapeHtml(r.satuanKerja)}</td>
+                    <td>${escapeHtml(r.outputTarget)}</td>
+                    <td>${escapeHtml(r.penanggungJawab)}</td>
+                    <td><button type="button" class="btn btn-danger" onclick="hapusRkt(${r.id})">Hapus</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabAktif === "bulanan") {
+        const rows = bulanan.filter(x => cocokFilter(x.bulan, `${x.namaProgram} ${x.tahapan} ${x.penanggungJawab}`));
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>No</th><th>Tahun</th><th>Bulan</th><th>Program / Kegiatan</th><th>Fokus Tahapan</th><th>Estimasi Target</th><th>PJ</th></tr>
+              </thead>
+              <tbody>
+                ${rows.length ? rows.map((x, i) => `
+                  <tr>
+                    <td>${i + 1}</td><td>${x.tahun}</td><td>${x.namaBulan}</td>
+                    <td>${escapeHtml(x.namaProgram)}</td><td>${escapeHtml(x.tahapan)}</td>
+                    <td>${escapeHtml(x.target)}</td><td>${escapeHtml(x.penanggungJawab)}</td>
+                  </tr>
+                `).join("") : `<tr><td colspan="7" class="muted">Tidak ada data sesuai filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabAktif === "mingguan") {
+        const rows = mingguan.filter(x => cocokFilter(x.bulan, `${x.namaProgram} ${x.tahapan} ${x.minggu}`));
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>No</th><th>Bulan</th><th>Minggu</th><th>Program / Kegiatan</th><th>Fokus Mingguan</th><th>Estimasi Target</th><th>PJ</th></tr>
+              </thead>
+              <tbody>
+                ${rows.length ? rows.map((x, i) => `
+                  <tr>
+                    <td>${i + 1}</td><td>${x.namaBulan}</td><td><span class="badge">${x.minggu}</span></td>
+                    <td>${escapeHtml(x.namaProgram)}</td><td>${escapeHtml(x.tahapan)}</td>
+                    <td>${escapeHtml(x.target)}</td><td>${escapeHtml(x.penanggungJawab)}</td>
+                  </tr>
+                `).join("") : `<tr><td colspan="7" class="muted">Tidak ada data sesuai filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      const rows = harian.filter(x => cocokFilter(x.bulan, `${x.tanggal} ${x.aktivitas} ${x.penanggungJawab}`));
+      container.innerHTML = `
+        <p class="muted">Menampilkan ${rows.length} rencana kerja harian (otomatis terpecah sesuai pola hari kerja).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Tanggal</th><th>Hari</th><th>Minggu</th><th>Rencana Aktivitas Harian</th><th>PJ</th></tr>
+            </thead>
+            <tbody>
+              ${rows.slice(0, 300).map((x, i) => `
+                <tr>
+                  <td>${i + 1}</td><td>${x.tanggal}</td><td>${x.hari}</td><td>${x.minggu}</td>
+                  <td>${escapeHtml(x.aktivitas)}</td><td>${escapeHtml(x.penanggungJawab)}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="6" class="muted">Tidak ada data sesuai filter.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${rows.length > 300 ? `<p class="muted">Pratinjau layar dibatasi 300 baris pertama agar tetap ringan; ekspor Word memuat ringkasan penuh.</p>` : ""}
+      `;
+    }
+
+    function kumpulkanState() {
+      const ids = [
+        "tahunRkt", "judulRkt", "polaHariKerja", "deskripsiRkt",
+        "namaPegawai", "nipPegawai", "nikPegawai", "jabatanPegawai",
+        "pangkatGolongan", "statusPegawai", "unitKerja", "atasanLangsung",
+        "kontakPegawai", "alamatPegawai"
+      ];
+      const meta = {};
+      ids.forEach(id => { meta[id] = document.getElementById(id).value; });
+      return { meta, daftarRkt };
+    }
+
+    function simpanSemua(showNotice = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(kumpulkanState()));
+      const el = document.getElementById("statusSimpan");
+      const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      el.textContent = `Tersimpan (${now})`;
+      if (showNotice) alert("Data Rencana Kerja Tahunan berhasil disimpan di browser.");
+    }
+
+    function muatData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.meta) {
+          Object.entries(parsed.meta).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+          });
+        }
+        if (Array.isArray(parsed.daftarRkt)) {
+          daftarRkt = parsed.daftarRkt;
+        }
+      } catch (_) {}
+    }
+
+    function muatContohData() {
+      document.getElementById("judulRkt").value = "Rencana Kerja Tahunan Penyuluhan & Pendataan KB";
+      document.getElementById("deskripsiRkt").value = "Pelaksanaan KIE, pendampingan PUS, koordinasi lintas sektor, dan pelaporan bulanan secara terukur selama 1 tahun.";
+      document.getElementById("namaPegawai").value = "Siti Rahmawati, S.KM.";
+      document.getElementById("nipPegawai").value = "198805122015032001";
+      document.getElementById("jabatanPegawai").value = "Penyuluh KB Ahli Pertama";
+      document.getElementById("unitKerja").value = "UPTD Dalduk & KB Kecamatan";
+      daftarRkt = [
+        {
+          id: Date.now() + 1,
+          namaProgram: "KIE & Konseling KB MKJP pada PUS",
+          outputTarget: "12 Laporan & 48 Sesi",
+          volumeTahunan: 12,
+          satuanKerja: "Paket",
+          bulanMulai: 1,
+          bulanSelesai: 12,
+          frekuensiMingguan: "all",
+          penanggungJawab: "PKB & Kader IMP",
+          uraianTahapan: ["Pemetaan PUS", "Penyuluhan Kelompok", "Kunjungan Rumah", "Rekap & Pelaporan"]
+        },
+        {
+          id: Date.now() + 2,
+          namaProgram: "Validasi Data Keluarga & Mutasi",
+          outputTarget: "4 Triwulan",
+          volumeTahunan: 4,
+          satuanKerja: "Dokumen",
+          bulanMulai: 3,
+          bulanSelesai: 12,
+          frekuensiMingguan: "even",
+          penanggungJawab: "Operator Data",
+          uraianTahapan: ["Sinkronisasi Data", "Verifikasi Lapangan", "Finalisasi"]
+        }
+      ];
+      simpanSemua(false);
+      renderSemua();
+    }
+
+    function hapusSemuaData() {
+      if (!confirm("Hapus seluruh data Bagian 1, 2, dan 3?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      daftarRkt = [];
+      document.querySelectorAll("input, textarea").forEach(el => {
+        if (el.id === "tahunRkt") el.value = "2026";
+        else if (el.type !== "number") el.value = "";
+      });
+      renderSemua();
+      document.getElementById("statusSimpan").textContent = "Data direset";
+    }
+
+    function unduhWord() {
+      const state = kumpulkanState().meta;
+      const { bulanan, mingguan, harian } = generateTurunan();
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>Rencana Kerja Tahunan</title>
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; }
+            h1 { text-align: center; font-size: 15pt; }
+            h2 { background: #e6f4f1; padding: 5px 8px; border-left: 4px solid #0f766e; font-size: 12pt; }
+            table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 12px; }
+            th, td { border: 1px solid #475569; padding: 5px 7px; vertical-align: top; }
+            th { background: #f1f5f9; text-align: left; }
+          </style>
+        </head>
+        <body>
+          <h1>RENCANA KERJA TAHUNAN (${escapeHtml(state.tahunRkt)})</h1>
+          <h2>Bagian 1 — Deskripsi Rencana Kerja Tahunan</h2>
+          <table>
+            <tr><th style="width:28%;">Judul</th><td>${escapeHtml(state.judulRkt || "-")}</td></tr>
+            <tr><th>Tahun</th><td>${escapeHtml(state.tahunRkt)}</td></tr>
+            <tr><th>Pola Hari Kerja</th><td>${escapeHtml(state.polaHariKerja)}</td></tr>
+            <tr><th>Deskripsi</th><td>${escapeHtml(state.deskripsiRkt || "-")}</td></tr>
+          </table>
+
+          <h2>Bagian 2 — Data Kepegawaian Lengkap</h2>
+          <table>
+            <tr><th style="width:28%;">Nama</th><td>${escapeHtml(state.namaPegawai || "-")}</td></tr>
+            <tr><th>NIP</th><td>${escapeHtml(state.nipPegawai || "-")}</td></tr>
+            <tr><th>NIK</th><td>${escapeHtml(state.nikPegawai || "-")}</td></tr>
+            <tr><th>Jabatan</th><td>${escapeHtml(state.jabatanPegawai || "-")}</td></tr>
+            <tr><th>Pangkat / Golongan</th><td>${escapeHtml(state.pangkatGolongan || "-")}</td></tr>
+            <tr><th>Status Kepegawaian</th><td>${escapeHtml(state.statusPegawai || "-")}</td></tr>
+            <tr><th>Unit Kerja</th><td>${escapeHtml(state.unitKerja || "-")}</td></tr>
+            <tr><th>Atasan Langsung</th><td>${escapeHtml(state.atasanLangsung || "-")}</td></tr>
+            <tr><th>Kontak</th><td>${escapeHtml(state.kontakPegawai || "-")}</td></tr>
+            <tr><th>Alamat</th><td>${escapeHtml(state.alamatPegawai || "-")}</td></tr>
+          </table>
+
+          <h2>Bagian 3 — Rencana Kerja Tahunan</h2>
+          <table>
+            <thead><tr><th>No</th><th>Program</th><th>Periode</th><th>Volume</th><th>Target</th><th>PJ</th></tr></thead>
+            <tbody>
+              ${daftarRkt.map((r, i) => `
+                <tr><td>${i + 1}</td><td>${escapeHtml(r.namaProgram)}</td><td>${NAMA_BULAN[r.bulanMulai]}–${NAMA_BULAN[r.bulanSelesai]}</td><td>${r.volumeTahunan} ${escapeHtml(r.satuanKerja)}</td><td>${escapeHtml(r.outputTarget)}</td><td>${escapeHtml(r.penanggungJawab)}</td></tr>
+              `).join("") || `<tr><td colspan="6">-</td></tr>`}
+            </tbody>
+          </table>
+
+          <h2>Turunan Rencana Kerja Bulanan (${bulanan.length} item)</h2>
+          <table>
+            <thead><tr><th>Bulan</th><th>Program</th><th>Tahapan</th><th>Target</th></tr></thead>
+            <tbody>
+              ${bulanan.map(b => `<tr><td>${b.namaBulan}</td><td>${escapeHtml(b.namaProgram)}</td><td>${escapeHtml(b.tahapan)}</td><td>${escapeHtml(b.target)}</td></tr>`).join("") || `<tr><td colspan="4">-</td></tr>`}
+            </tbody>
+          </table>
+
+          <h2>Turunan Rencana Kerja Mingguan (${mingguan.length} item)</h2>
+          <table>
+            <thead><tr><th>Bulan</th><th>Minggu</th><th>Program</th><th>Tahapan</th><th>Target</th></tr></thead>
+            <tbody>
+              ${mingguan.slice(0, 200).map(m => `<tr><td>${m.namaBulan}</td><td>${m.minggu}</td><td>${escapeHtml(m.namaProgram)}</td><td>${escapeHtml(m.tahapan)}</td><td>${escapeHtml(m.target)}</td></tr>`).join("") || `<tr><td colspan="5">-</td></tr>`}
+            </tbody>
+          </table>
+
+          <h2>Cuplikan Rencana Kerja Harian (Total ${harian.length} hari kerja)</h2>
+          <table>
+            <thead><tr><th>Tanggal</th><th>Hari</th><th>Aktivitas</th></tr></thead>
+            <tbody>
+              ${harian.slice(0, 150).map(h => `<tr><td>${h.tanggal}</td><td>${h.hari}</td><td>${escapeHtml(h.aktivitas)}</td></tr>`).join("") || `<tr><td colspan="3">-</td></tr>`}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `RKT_${state.tahunRkt || "2026"}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    muatData();
+    renderSemua();
+  </script>
+</body>
+</html>
