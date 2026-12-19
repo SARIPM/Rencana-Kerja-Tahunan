@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi RKT KB — Kalender Hari Kerja (Aman Edit & Hapus)</title>
+  <title>Aplikasi RKT KB — Kalender Hari Kerja (Backup & Restore JSON)</title>
   <style>
     :root {
       --bg: #f3f6fa;
@@ -215,14 +215,17 @@
   <div class="app">
     <header class="hero">
       <h1>Aplikasi Rencana Kerja Tahunan (RKT) Bidang KB</h1>
-      <p>Input berbasis kalender hari kerja (1 tahun ke depan) dengan proteksi anti-timpa saat navigasi serta aksi Edit &amp; Hapus per tanggal.</p>
+      <p>Input berbasis kalender hari kerja (1 tahun ke depan) dengan proteksi anti-timpa, aksi Edit &amp; Hapus, serta Backup/Restore JSON.</p>
     </header>
 
     <div class="toolbar no-print">
       <div class="toolbar-group">
         <button type="button" class="btn btn-primary" onclick="simpanLocal()">Simpan Data</button>
-        <button type="button" class="btn btn-soft" onclick="autoIsiSetahun()">Auto-Isi Kalender Hari Kerja (1 Tahun)</button>
-        <button type="button" class="btn btn-outline" onclick="eksporCsv()">Unduh CSV Harian</button>
+        <button type="button" class="btn btn-soft" onclick="eksporJson()">Backup JSON</button>
+        <button type="button" class="btn btn-outline" onclick="picuImporJson()">Restore JSON</button>
+        <input type="file" id="inputRestoreJson" accept=".json,application/json" style="display:none;" onchange="imporJson(event)" />
+        <button type="button" class="btn btn-soft" onclick="autoIsiSetahun()">Auto-Isi (1 Tahun)</button>
+        <button type="button" class="btn btn-outline" onclick="eksporCsv()">Unduh CSV</button>
         <button type="button" class="btn btn-word" onclick="unduhWord()">Unduh Word (.doc)</button>
         <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / PDF</button>
       </div>
@@ -455,7 +458,7 @@
 
     let tabAktif = "tahunan";
     let entriPerTanggal = {};
-    let editingDateKey = null; // Hanya terisi saat user eksplisit mengklik Edit
+    let editingDateKey = null;
 
     function formatDate(d) {
       const y = d.getFullYear();
@@ -546,7 +549,6 @@
       }
     }
 
-    // Dipanggil saat user mengubah tanggal secara manual: hanya memuat pratinjau, TIDAK menyimpan
     function onTanggalInputChange() {
       const tgl = document.getElementById("tanggalEntri").value;
       const existing = entriPerTanggal[tgl];
@@ -598,7 +600,6 @@
       alert(`Rencana kerja untuk tanggal ${targetKey} berhasil disimpan.`);
     }
 
-    // Navigasi saja: TIDAK menimpa atau menyimpan data tanggal yang dilewati
     function lompatHariKerjaBerikutnya() {
       const pola = document.getElementById("polaHariKerja").value;
       const curr = document.getElementById("tanggalEntri").value;
@@ -609,7 +610,6 @@
       onTanggalInputChange();
     }
 
-    // Kembali ke tanggal awal tanpa menyentuh data tersimpan
     function kembaliKeTanggalAwal() {
       const startStr = document.getElementById("tanggalMulaiTahun").value;
       if (!startStr) return;
@@ -894,6 +894,61 @@
       const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       document.getElementById("statusSimpan").textContent = `Tersimpan (${now})`;
       if (showNotice) alert("Data tersimpan di browser.");
+    }
+
+    function eksporJson() {
+      const payload = {
+        app: "rkt_kb_kalender",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        meta: kumpulkanMeta(),
+        entriPerTanggal
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const tgl = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `RKT_KB_Backup_${tgl}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function picuImporJson() {
+      document.getElementById("inputRestoreJson").value = "";
+      document.getElementById("inputRestoreJson").click();
+    }
+
+    async function imporJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed.entriPerTanggal !== "object" || Array.isArray(parsed.entriPerTanggal)) {
+          alert("Format file backup JSON tidak valid.");
+          return;
+        }
+        const jumlahEntri = Object.keys(parsed.entriPerTanggal).length;
+        if (!confirm(`Pulihkan data dari file "${file.name}" (${jumlahEntri} hari kerja terisi)? Data saat ini akan diganti.`)) return;
+
+        if (parsed.meta && typeof parsed.meta === "object") {
+          Object.entries(parsed.meta).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el && typeof v === "string") el.value = v;
+          });
+        }
+        entriPerTanggal = parsed.entriPerTanggal;
+        editingDateKey = null;
+        simpanLocal(false);
+        onTanggalInputChange();
+        renderSemua();
+        alert(`Restore berhasil (${jumlahEntri} hari kerja dipulihkan).`);
+      } catch (_) {
+        alert("Gagal membaca file JSON. Pastikan file tidak rusak.");
+      }
     }
 
     function muatLocal() {
