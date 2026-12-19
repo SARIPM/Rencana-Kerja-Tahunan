@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi RKT KB — Kalender Hari Kerja (Tahunan, Bulanan, Mingguan & Harian)</title>
+  <title>Aplikasi RKT KB — Kalender Hari Kerja (Aman Edit & Hapus)</title>
   <style>
     :root {
       --bg: #f3f6fa;
@@ -79,6 +79,11 @@
       color: var(--primary-dark);
       font-size: 1.12rem;
       font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
@@ -126,6 +131,7 @@
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #99f6e4; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-danger { background: var(--danger-bg); color: var(--danger-text); padding: 5px 9px; font-size: 0.78rem; }
+    .btn-edit { background: #dbeafe; color: #1e40af; padding: 5px 9px; font-size: 0.78rem; }
 
     .stats {
       display: grid;
@@ -149,7 +155,7 @@
       border-radius: 999px;
       height: 12px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .progress-bar {
@@ -176,7 +182,7 @@
     .filter-row > * { min-width: 170px; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 0.84rem; }
     th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; color: #0f172a; font-weight: 700; white-space: nowrap; }
 
@@ -191,6 +197,7 @@
     .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
     .pill-info { background: #e0f2fe; color: #0369a1; }
 
+    .aksi-group { display: flex; flex-wrap: wrap; gap: 5px; }
     .muted { color: var(--muted); font-size: 0.82rem; }
 
     @media (max-width: 960px) {
@@ -208,7 +215,7 @@
   <div class="app">
     <header class="hero">
       <h1>Aplikasi Rencana Kerja Tahunan (RKT) Bidang KB</h1>
-      <p>Input berbasis kalender hari kerja (1 tahun ke depan) dengan pilihan kegiatan baku — otomatis menyusun rekap Tahunan, Bulanan, Mingguan, dan Harian.</p>
+      <p>Input berbasis kalender hari kerja (1 tahun ke depan) dengan proteksi anti-timpa saat navigasi serta aksi Edit &amp; Hapus per tanggal.</p>
     </header>
 
     <div class="toolbar no-print">
@@ -308,14 +315,17 @@
     </section>
 
     <!-- BAGIAN 3 -->
-    <section class="card">
-      <h2 class="card-title">Bagian 3 — Data Entri Rencana Kerja Tahunan (Pilih Tanggal Hari Kerja)</h2>
+    <section class="card" id="bagian3">
+      <h2 class="card-title">
+        <span>Bagian 3 — Data Entri Rencana Kerja Tahunan (Pilih Tanggal Hari Kerja)</span>
+        <span id="badgeModeForm" class="pill pill-info">Mode: Input Baru</span>
+      </h2>
 
       <form id="formEntri" onsubmit="simpanEntriHari(event)">
         <div class="grid-4">
           <div class="field">
             <label for="tanggalEntri">Tanggal Hari Kerja</label>
-            <input type="date" id="tanggalEntri" required />
+            <input type="date" id="tanggalEntri" required onchange="onTanggalInputChange()" />
           </div>
           <div class="field">
             <label for="jenisKegiatan">Jenis Kegiatan (Ketentuan Baku)</label>
@@ -348,10 +358,15 @@
         </div>
 
         <div class="toolbar-group">
-          <button type="submit" class="btn btn-primary">Simpan &amp; Lanjut ke Hari Kerja Berikutnya</button>
-          <button type="button" class="btn btn-soft" onclick="lompatHariKerjaBerikutnya()">Pilih Hari Kerja Berikutnya</button>
-          <button type="button" class="btn btn-outline" onclick="hapusEntriTanggal()">Kosongkan Tanggal Ini</button>
+          <button type="submit" id="btnSubmitEntri" class="btn btn-primary">Simpan Rencana Kerja</button>
+          <button type="button" class="btn btn-soft" onclick="lompatHariKerjaBerikutnya()">Hari Kerja Berikutnya (Tanpa Menyimpan)</button>
+          <button type="button" class="btn btn-outline" onclick="kembaliKeTanggalAwal()">Kembali ke Tanggal Awal</button>
+          <button type="button" class="btn btn-outline" onclick="batalModeEdit()">Bersihkan Form</button>
+          <button type="button" class="btn btn-danger" onclick="hapusEntriTanggalAktif()">Hapus Data Tanggal Ini</button>
         </div>
+        <p class="muted" style="margin-top:8px;">
+          Catatan: Navigasi <em>Hari Kerja Berikutnya</em> atau <em>Kembali ke Tanggal Awal</em> tidak akan menimpa rencana kerja yang sudah tersimpan.
+        </p>
       </form>
     </section>
 
@@ -424,7 +439,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "rkt_kb_kalender_v1";
+    const STORAGE_KEY = "rkt_kb_kalender_v2";
     const JENIS_BAKU = [
       "Membuat Rencana Kerja Tahunan",
       "Membuat Rencana Kerja Bulanan",
@@ -439,7 +454,8 @@
     ];
 
     let tabAktif = "tahunan";
-    let entriPerTanggal = {}; // { "YYYY-MM-DD": { jenis, lokasi, target, catatan } }
+    let entriPerTanggal = {};
+    let editingDateKey = null; // Hanya terisi saat user eksplisit mengklik Edit
 
     function formatDate(d) {
       const y = d.getFullYear();
@@ -511,6 +527,43 @@
       if (prev && (prev === "all" || seen.has(prev))) sel.value = prev;
     }
 
+    function updateBadgeMode() {
+      const badge = document.getElementById("badgeModeForm");
+      const btn = document.getElementById("btnSubmitEntri");
+      const tgl = document.getElementById("tanggalEntri").value;
+      if (editingDateKey && entriPerTanggal[editingDateKey]) {
+        badge.className = "pill pill-warn";
+        badge.textContent = `Mode: Edit (${editingDateKey})`;
+        btn.textContent = "Perbarui Rencana Kerja";
+      } else if (tgl && entriPerTanggal[tgl]) {
+        badge.className = "pill pill-ok";
+        badge.textContent = `Tanggal Sudah Terisi (${tgl})`;
+        btn.textContent = "Perbarui Rencana Kerja";
+      } else {
+        badge.className = "pill pill-info";
+        badge.textContent = "Mode: Input Baru";
+        btn.textContent = "Simpan Rencana Kerja";
+      }
+    }
+
+    // Dipanggil saat user mengubah tanggal secara manual: hanya memuat pratinjau, TIDAK menyimpan
+    function onTanggalInputChange() {
+      const tgl = document.getElementById("tanggalEntri").value;
+      const existing = entriPerTanggal[tgl];
+      if (existing) {
+        editingDateKey = tgl;
+        document.getElementById("jenisKegiatan").value = existing.jenis;
+        document.getElementById("lokasiSasaran").value = existing.lokasi === "-" ? "" : existing.lokasi;
+        document.getElementById("targetOutput").value = existing.target;
+        document.getElementById("keteranganEntri").value = existing.catatan === "-" ? "" : existing.catatan;
+      } else {
+        editingDateKey = null;
+        document.getElementById("lokasiSasaran").value = "";
+        document.getElementById("keteranganEntri").value = "";
+      }
+      updateBadgeMode();
+    }
+
     function simpanEntriHari(e) {
       e.preventDefault();
       const tgl = document.getElementById("tanggalEntri").value;
@@ -523,18 +576,29 @@
         return;
       }
 
-      entriPerTanggal[tgl] = {
+      const targetKey = editingDateKey && editingDateKey !== tgl
+        ? (confirm(`Anda sedang mengedit ${editingDateKey}. Pindahkan/simpan ke tanggal ${tgl}?`) ? tgl : editingDateKey)
+        : tgl;
+
+      if (editingDateKey && targetKey !== editingDateKey) {
+        delete entriPerTanggal[editingDateKey];
+      }
+
+      entriPerTanggal[targetKey] = {
         jenis: document.getElementById("jenisKegiatan").value,
         lokasi: document.getElementById("lokasiSasaran").value.trim() || "-",
-        target: document.getElementById("targetOutput").value.trim() || "1 Dokumen",
+        target: document.getElementById("targetOutput").value.trim() || "1 Dokumen / Laporan",
         catatan: document.getElementById("keteranganEntri").value.trim() || "-"
       };
 
+      editingDateKey = null;
       simpanLocal(false);
-      lompatHariKerjaBerikutnya();
+      updateBadgeMode();
       renderSemua();
+      alert(`Rencana kerja untuk tanggal ${targetKey} berhasil disimpan.`);
     }
 
+    // Navigasi saja: TIDAK menimpa atau menyimpan data tanggal yang dilewati
     function lompatHariKerjaBerikutnya() {
       const pola = document.getElementById("polaHariKerja").value;
       const curr = document.getElementById("tanggalEntri").value;
@@ -542,26 +606,55 @@
       d.setDate(d.getDate() + 1);
       while (!isHariKerja(d, pola)) d.setDate(d.getDate() + 1);
       document.getElementById("tanggalEntri").value = formatDate(d);
+      onTanggalInputChange();
     }
 
-    function pilihTanggalDariTabel(tgl) {
-      document.getElementById("tanggalEntri").value = tgl;
+    // Kembali ke tanggal awal tanpa menyentuh data tersimpan
+    function kembaliKeTanggalAwal() {
+      const startStr = document.getElementById("tanggalMulaiTahun").value;
+      if (!startStr) return;
+      document.getElementById("tanggalEntri").value = startStr;
+      onTanggalInputChange();
+    }
+
+    function batalModeEdit() {
+      editingDateKey = null;
+      document.getElementById("lokasiSasaran").value = "";
+      document.getElementById("keteranganEntri").value = "";
+      document.getElementById("targetOutput").value = "1 Dokumen / Laporan";
+      updateBadgeMode();
+    }
+
+    function editDariTabel(tgl) {
       const existing = entriPerTanggal[tgl];
-      if (existing) {
-        document.getElementById("jenisKegiatan").value = existing.jenis;
-        document.getElementById("lokasiSasaran").value = existing.lokasi === "-" ? "" : existing.lokasi;
-        document.getElementById("targetOutput").value = existing.target;
-        document.getElementById("keteranganEntri").value = existing.catatan === "-" ? "" : existing.catatan;
-      }
-      window.scrollTo({ top: document.getElementById("tanggalEntri").getBoundingClientRect().top + window.scrollY - 110, behavior: "smooth" });
+      if (!existing) return;
+      editingDateKey = tgl;
+      document.getElementById("tanggalEntri").value = tgl;
+      document.getElementById("jenisKegiatan").value = existing.jenis;
+      document.getElementById("lokasiSasaran").value = existing.lokasi === "-" ? "" : existing.lokasi;
+      document.getElementById("targetOutput").value = existing.target;
+      document.getElementById("keteranganEntri").value = existing.catatan === "-" ? "" : existing.catatan;
+      updateBadgeMode();
+      document.getElementById("bagian3").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function hapusEntriTanggal() {
-      const tgl = document.getElementById("tanggalEntri").value;
-      if (!tgl || !entriPerTanggal[tgl]) return;
+    function hapusDariTabel(tgl) {
+      if (!entriPerTanggal[tgl]) return;
+      if (!confirm(`Hapus rencana kerja yang tersimpan pada tanggal ${tgl}?`)) return;
       delete entriPerTanggal[tgl];
+      if (editingDateKey === tgl) editingDateKey = null;
       simpanLocal(false);
+      updateBadgeMode();
       renderSemua();
+    }
+
+    function hapusEntriTanggalAktif() {
+      const tgl = document.getElementById("tanggalEntri").value;
+      if (!tgl || !entriPerTanggal[tgl]) {
+        alert("Tidak ada rencana kerja tersimpan pada tanggal ini.");
+        return;
+      }
+      hapusDariTabel(tgl);
     }
 
     function autoIsiSetahun() {
@@ -582,6 +675,7 @@
         };
       });
       simpanLocal(false);
+      updateBadgeMode();
       renderSemua();
     }
 
@@ -745,7 +839,7 @@
       });
 
       container.innerHTML = `
-        <p class="muted">Menampilkan ${rows.length} hari kerja (klik "Pilih" untuk mengedit tanggal tersebut).</p>
+        <p class="muted">Menampilkan ${rows.length} hari kerja. Gunakan <strong>Edit</strong> untuk mengubah atau <strong>Hapus</strong> untuk menghapus rencana yang telanjur tersimpan.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -760,13 +854,28 @@
                   <td>${item.data ? escapeHtml(item.data.jenis) : "<span class='muted'>Belum dipilih</span>"}</td>
                   <td>${item.data ? escapeHtml(item.data.lokasi) : "-"}</td>
                   <td>${item.data ? escapeHtml(item.data.target) : "-"}</td>
-                  <td class="no-print"><button type="button" class="btn btn-soft" onclick="pilihTanggalDariTabel('${item.tanggal}')">Pilih</button></td>
+                  <td class="no-print">
+                    <div class="aksi-group">
+                      ${item.data
+                        ? `<button type="button" class="btn btn-edit" onclick="editDariTabel('${item.tanggal}')">Edit</button>
+                           <button type="button" class="btn btn-danger" onclick="hapusDariTabel('${item.tanggal}')">Hapus</button>`
+                        : `<button type="button" class="btn btn-soft" onclick="editDariTabelOrSelect('${item.tanggal}')">Isi</button>`
+                      }
+                    </div>
+                  </td>
                 </tr>
               `).join("") || `<tr><td colspan="7" class="muted">Tidak ada data sesuai filter.</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
+    }
+
+    function editDariTabelOrSelect(tgl) {
+      editingDateKey = null;
+      document.getElementById("tanggalEntri").value = tgl;
+      onTanggalInputChange();
+      document.getElementById("bagian3").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function kumpulkanMeta() {
@@ -808,6 +917,8 @@
       if (!confirm("Hapus seluruh entri kalender dan data?")) return;
       localStorage.removeItem(STORAGE_KEY);
       entriPerTanggal = {};
+      editingDateKey = null;
+      updateBadgeMode();
       renderSemua();
       document.getElementById("statusSimpan").textContent = "Direset";
     }
@@ -895,12 +1006,12 @@
       URL.revokeObjectURL(url);
     }
 
-    // Default awal: 1 tahun ke depan dari hari ini (atau 2027-01-01 jika ingin tahun penuh)
     const today = new Date();
     document.getElementById("tanggalMulaiTahun").value = formatDate(today);
     document.getElementById("tanggalEntri").value = formatDate(today);
 
     muatLocal();
+    onTanggalInputChange();
     renderSemua();
   </script>
 </body>
